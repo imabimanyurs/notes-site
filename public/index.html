@@ -61,6 +61,11 @@ aside{position:fixed;left:-270px;width:260px;z-index:20;transition:left .22s;box
 .pal{min-height:auto;border-radius:0 0 14px 14px}
 .pager{flex-wrap:wrap}
 }
+
+.import-bar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}.import-bar .btn{font-weight:600}.primary{background:var(--acc);color:#0b1022;border-color:var(--acc);font-weight:700}.primary:hover{filter:brightness(1.1)}.primary:disabled{opacity:.55;cursor:not-allowed}
+.import-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:20px;max-width:820px}.import-panel[hidden],.transcript-view[hidden]{display:none!important}
+.import-panel form,.editor form{display:grid;gap:12px}.import-panel input:not([type=checkbox]),.import-panel textarea,.editor input,.editor textarea{display:block;width:100%;background:var(--card);color:var(--txt);padding:11px 12px;border:1px solid var(--line);border-radius:9px;font:inherit}.import-panel textarea,.editor textarea{resize:vertical}.import-panel label,.editor label{font-size:13px;color:var(--mut);display:grid;gap:4px}.import-panel .check{display:flex;gap:8px;align-items:center;color:var(--txt)}.import-panel summary{cursor:pointer;color:var(--mut);font-size:13px}.status{color:var(--mut);font-size:13px;white-space:pre-wrap;flex:1}.status.error,.danger{color:#ef4444}.note-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.transcript-view{padding:12px;max-height:350px;overflow:auto;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:9px;color:var(--txt);font:13px/1.6 Inter,system-ui,sans-serif}.editor{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:16px;width:min(720px,calc(100% - 24px));max-height:90vh;padding:22px;overflow:auto}.editor::backdrop{background:#000b}.editor h3{margin:0 0 10px}.editor .actions{display:flex;justify-content:flex-end;gap:8px}.editor .status{min-height:1em}
+@media(max-width:800px){.import-bar{gap:10px;align-items:flex-start;flex-wrap:wrap}.import-panel{padding:14px}.editor{padding:16px}.import-panel input,.import-panel textarea,.editor input,.editor textarea{font-size:16px}}
 </style></head><body><div class="app">
 <aside id="side"><h1>📝 YouTube Notes</h1>
 <div class="nav" id="nav"></div><h4>Categories</h4><div class="cat" id="cats"></div>
@@ -69,15 +74,19 @@ aside{position:fixed;left:-270px;width:260px;z-index:20;transition:left .22s;box
 <input id="q" placeholder="Search titles, ideas, key points…"><button class="btn pk" onclick="openPal()">⌘K</button>
 <select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">Title A–Z</option><option value="za">Title Z–A</option></select>
 <div class="vwrap"><button class="btn" id="bg" onclick="setView('grid')">▦ Grid</button><button class="btn" id="bl" onclick="setView('list')">☰ List</button></div></div>
+<div class="import-bar"><button class="btn primary" id="addVideo" onclick="toggleImport()">＋ Add YouTube video</button><span class="status" id="notice" aria-live="polite">Loading your notes…</span><button class="btn" onclick="exportNotes()" title="Export your saved notes">Export</button></div>
+<div id="importPanel" class="import-panel" hidden><form id="importForm">
+<label for="videoUrl">YouTube video URL<input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." required></label>
+<label class="check"><input type="checkbox" id="generateAudio"> Allow paid AI transcription if captions are unavailable</label>
+<details><summary>Already have a transcript? Paste it instead.</summary><label>Transcript<textarea id="manualTranscript" rows="5" maxlength="600000" placeholder="Paste the transcript here…"></textarea></label></details>
+<div><button class="btn primary" type="submit" id="importSubmit">Generate notes</button><span class="status" id="importStatus" role="status"></span></div></form></div>
 <div class="head"><h2 id="ttl"></h2><span id="cnt"></span></div>
 <div class="hero" id="hero"></div><div id="out"></div><div class="pager" id="pager"></div></main></div>
 <div class="scrim" id="scrim" onclick="sideOpen(false)"></div><div class="ov" id="ov" onclick="if(event.target==this)closeAll()"><div class="modal" id="md"></div></div>
 <div class="ov" id="po" onclick="if(event.target==this)closeAll()"><div class="modal pal"><input id="pi" placeholder="Jump to a note, category, or view…"><div id="pl"></div></div></div>
-<script src="notes.js?v=24"></script><script>
+<dialog id="editDialog" class="editor"><form id="editForm"><h3>Edit note</h3><input id="editId" type="hidden"><label>Title<input id="editTitle" required maxlength="500"></label><label>Channel / author<input id="editAuthor" maxlength="200"></label><label>Category<input id="editCategory" required list="categoryList" maxlength="80"><datalist id="categoryList"></datalist></label><label>Short summary<textarea id="editTldr" rows="2" maxlength="1000"></textarea></label><label>Core idea<textarea id="editCore" required rows="5" maxlength="12000"></textarea></label><label>Key points (one per line)<textarea id="editPoints" required rows="8"></textarea></label><div id="editStatus" class="status" role="status"></div><div class="actions"><button type="button" class="btn" onclick="$('editDialog').close()">Cancel</button><button type="submit" class="btn primary">Save changes</button></div></form></dialog><script>
 const $=id=>document.getElementById(id),PER=12,COLORS=["#4f46e5,#9333ea","#0ea5e9,#2563eb","#f43f5e,#f97316","#10b981,#0d9488","#eab308,#f97316","#8b5cf6,#ec4899"];
-let S={nav:"all",cat:null,view:localStorage.view||"grid",page:1},fav=new Set(JSON.parse(localStorage.fav||"[]"));
-NOTES.forEach((n,i)=>{n.id=n.id||i+1;n.added=n.added||'2026-10-22';n.points=n.points||[];n.core=n.core||'';n.author=n.author||''});
-const cats=[...new Set(NOTES.map(n=>n.category))].sort();
+let S={nav:"all",cat:null,view:localStorage.view||"grid",page:1},fav=new Set(),NOTES=[],cats=[],lastUpdated=null;
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tldr=n=>n.tldr||(n.core.match(/^.*?[.!?](\s|$)/)||[n.core])[0];
 const yt=u=>{const m=(u||"").match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);return m&&m[1]};
@@ -90,13 +99,13 @@ function filtered(){const t=$('q').value.toLowerCase().trim();let a=NOTES.filter
  if(S.nav=="recent"){a.sort((x,y)=>y.id-x.id);a=a.slice(0,6)}return a}
 function drawSide(){const navs=[["home","🏠 Home",NOTES.length],["all","📚 All Notes",NOTES.length],["fav","⭐ Favorites",fav.size],["recent","🕒 Recently Added",Math.min(6,NOTES.length)]];
  $('nav').innerHTML=navs.map(([k,l,c])=>`<a class="${S.nav==k&&!S.cat?'on':''}" onclick="go('${k}')">${l}<span>${c}</span></a>`).join("");
- $('cats').innerHTML=cats.map(c=>`<a class="${S.cat==c?'on':''}" onclick="goCat('${esc(c)}')">${esc(c)}<span>${NOTES.filter(n=>n.category==c).length}</span></a>`).join("");
- const d=new Date(window.LAST_UPDATED||Date.now());$('sync').innerHTML=`<b>●</b> Synced · ${NOTES.length} notes<br>Last updated ${d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`}
-function card(n){return `<div class="card" onclick="openNote(${n.id})"><button class="star ${fav.has(n.id)?'on':''}" onclick="event.stopPropagation();toggleFav(${n.id})">${fav.has(n.id)?'★':'☆'}</button>${thumb(n)}<div class="body"><div class="tag">${esc(n.category)}</div><h3>${esc(n.title)}</h3><p class="tl">${esc(tldr(n))}</p>${yt(n.url)?`<a class="watch" href="${esc(n.url)}" target="_blank" onclick="event.stopPropagation()">▶ Watch on YouTube</a>`:""}</div></div>`}
+ $('cats').innerHTML=cats.map(c=>`<a class="${S.cat==c?'on':''}" onclick="goCat(cats[${cats.indexOf(c)}])">${esc(c)}<span>${NOTES.filter(n=>n.category==c).length}</span></a>`).join("");
+ const d=new Date(lastUpdated||Date.now());$('sync').innerHTML=`<b>●</b> Synced · ${NOTES.length} notes<br>Last updated ${d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`}
+function card(n){return `<div class="card" onclick="openNote(${n.id})"><button class="star ${fav.has(n.id)?'on':''}" onclick="event.stopPropagation();toggleFav(${n.id})">${fav.has(n.id)?'★':'☆'}</button>${thumb(n)}<div class="body"><div class="tag">${esc(n.category)}</div><h3>${esc(n.title)}</h3><p class="tl">${esc(tldr(n))}</p>${yt(n.url)?`<a class="watch" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">▶ Watch on YouTube</a>`:""}</div></div>`}
 function render(){drawSide();$('bg').classList.toggle('on',S.view=="grid");$('bl').classList.toggle('on',S.view=="list");
  const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PER));S.page=Math.min(S.page,pages);
  $('ttl').textContent=S.cat||{home:"Home",all:"All Notes",fav:"Favorites",recent:"Recently Added"}[S.nav];$('cnt').textContent=a.length+" note"+(a.length==1?"":"s");
- $('hero').className='hero'+(S.nav=='home'&&!S.cat&&!$('q').value?' show':'');$('hero').innerHTML=`<h3>Your YouTube knowledge base</h3><p>${NOTES.length} condensed notes across ${cats.length} categories. Press ⌘K to jump anywhere.</p><div class=chips>${cats.map(c=>`<a onclick="goCat('${esc(c)}')">${esc(c)}</a>`).join('')}</div>`;
+ $('hero').className='hero'+(S.nav=='home'&&!S.cat&&!$('q').value?' show':'');$('hero').innerHTML=`<h3>Your YouTube knowledge base</h3><p>${NOTES.length} condensed notes across ${cats.length} categories. Press ⌘K to jump anywhere.</p><div class=chips>${cats.map(c=>`<a onclick="goCat(cats[${cats.indexOf(c)}])">${esc(c)}</a>`).join('')}</div>`;
  const sl=a.slice((S.page-1)*PER,S.page*PER);
  $('out').className=S.view;$('out').innerHTML=sl.map(card).join("")||`<div class="empty">${S.nav=="fav"?"No favorites yet. Tap ☆ on a note to save it.":"No notes match."}</div>`;
  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button class="btn ${i+1==S.page?'on':''}" onclick="S.page=${i+1};render();scrollTo(0,0)">${i+1}</button>`).join(""):""}
@@ -104,11 +113,11 @@ function sideOpen(o){$('side').classList.toggle('open',o);$('scrim').classList.t
 function go(k){S.nav=k;S.cat=null;S.page=1;sideOpen(false);render()}
 function goCat(c){S.cat=c;S.nav="all";S.page=1;sideOpen(false);render()}
 function setView(v){S.view=localStorage.view=v;render()}
-function toggleFav(id){fav.has(id)?fav.delete(id):fav.add(id);localStorage.fav=JSON.stringify([...fav]);render();if($('ov').classList.contains('show'))openNote(id)}
-function openNote(id){const n=NOTES.find(x=>x.id==id);$('md').innerHTML=`<button class="x" onclick="closeAll()">×</button><div class="tag">${esc(n.category)}</div><h2>${esc(n.title)}</h2>
- <div class="meta">${n.author?esc(n.author)+" · ":""}Added ${n.added}${n.url?` · <a class="watch" style="margin:0" href="${esc(n.url)}" target="_blank">▶ Watch on YouTube</a>`:""}</div>
+async function toggleFav(id){try{const value=!fav.has(id);await api('/api/notes/'+id,{method:'PATCH',body:JSON.stringify({favorite:value})});value?fav.add(id):fav.delete(id);render();if($('ov').classList.contains('show'))openNote(id)}catch(e){alert(e.message)}}
+function openNote(id){const n=NOTES.find(x=>x.id==id);if(!n)return;$('md').innerHTML=`<button class="x" onclick="closeAll()">×</button><div class="tag">${esc(n.category)}</div><h2>${esc(n.title)}</h2>
+ <div class="meta">${n.author?esc(n.author)+" · ":""}Added ${n.added}${n.url?` · <a class="watch" style="margin:0" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>`:""}</div>
  <button class="btn ${fav.has(n.id)?'on':''}" onclick="toggleFav(${n.id})">${fav.has(n.id)?'★ Favorited':'☆ Add to favorites'}</button>
- <div class="core"><b>Core idea</b><br>${esc(n.core)}</div><b>Key points</b><ul>${n.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`;$('ov').classList.add('show');$('ov').scrollTop=0;lock(true);location.hash="note-"+id}
+ <div class="note-actions"><button class="btn" onclick="editNote(${n.id})">Edit note</button><button class="btn" onclick="showTranscript(${n.id})">Transcript</button><button class="btn danger" onclick="deleteNote(${n.id})">Delete</button></div><div class="core"><b>Core idea</b><br>${esc(n.core)}</div><b>Key points</b><ul>${n.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul><pre id="transcriptView" class="transcript-view" hidden></pre>`;$('ov').classList.add('show');$('ov').scrollTop=0;lock(true);location.hash="note-"+id}
 let sy=0;function lock(o){if(o&&!document.body.classList.contains('lock')){sy=scrollY;document.body.style.top=-sy+'px';document.body.classList.add('lock')}else if(!o&&document.body.classList.contains('lock')){document.body.classList.remove('lock');document.body.style.top='';scrollTo(0,sy)}}
 function closeAll(){lock(false);$('ov').classList.remove('show');$('po').classList.remove('show');if(location.hash)history.replaceState(null,"",location.pathname)}
 let pitems=[],psel=0;
@@ -124,5 +133,22 @@ $('q').oninput=()=>{S.page=1;render()};$('sort').onchange=render;
 function applyTheme(){const t=localStorage.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;$('th').textContent=t=='dark'?'☀️ Light mode':'🌙 Dark mode'}
 function toggleTheme(){localStorage.theme=document.documentElement.dataset.theme=='dark'?'light':'dark';applyTheme()}
 applyTheme();if(innerWidth<800)$('q').placeholder='Search notes…';
-render();const h=location.hash.match(/note-(\d+)/);if(h)openNote(+h[1]);
+
+async function api(path, opts={}){const response=await fetch(path,{...opts,headers:{'Content-Type':'application/json','X-Notes-Client':'1',...(opts.headers||{})},cache:'no-store'});const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Request failed ('+response.status+')');return result}
+function notice(msg,error=false){$('notice').textContent=msg;$('notice').classList.toggle('error',error)}
+async function refreshNotes(){const data=await api('/api/notes');NOTES=data.notes;cats=[...new Set(NOTES.map(n=>n.category))].sort();fav=new Set(NOTES.filter(n=>n.favorite).map(n=>n.id));lastUpdated=data.lastUpdated;render()}
+function toggleImport(){let p=$('importPanel');p.hidden=!p.hidden;if(!p.hidden)$('videoUrl').focus()}
+function busy(flag){$('importSubmit').disabled=flag;$('videoUrl').disabled=flag;$('generateAudio').disabled=flag;$('manualTranscript').disabled=flag}
+let pollTimer,jobInProgress=null;
+async function pollJob(id){if(jobInProgress!==id)return;try{const j=await api('/api/jobs/'+id);$('importStatus').textContent=j.progress;notice(j.progress);if(j.status==='completed'){busy(false);jobInProgress=null;await refreshNotes();notice(j.progress+' ✓');$('videoUrl').value='';$('manualTranscript').value='';$('importStatus').textContent='';$('importPanel').hidden=true;go('all');if(j.result_note_id)openNote(j.result_note_id);return}if(j.status==='failed'){busy(false);jobInProgress=null;notice(j.error||'Import failed',true);$('importStatus').textContent=j.error||'Import failed';return}}catch(e){notice('Progress check failed; retrying…',true)}pollTimer=setTimeout(()=>pollJob(id),3000)}
+$('importForm').onsubmit=async(e)=>{e.preventDefault();busy(true);$('importStatus').textContent='Starting import…';try{const r=await api('/api/import',{method:'POST',body:JSON.stringify({url:$('videoUrl').value,allowGenerate:$('generateAudio').checked,transcript:$('manualTranscript').value})});if(r.existing){busy(false);await refreshNotes();notice('This video is already saved.');openNote(r.existing);return}jobInProgress=r.jobId;clearTimeout(pollTimer);pollJob(r.jobId)}catch(e){busy(false);$('importStatus').textContent=e.message;notice(e.message,true)}};
+function editNote(id){const n=NOTES.find(n=>n.id===id);if(!n)return;$('editId').value=id;$('editTitle').value=n.title;$('editAuthor').value=n.author||'';$('editCategory').value=n.category;$('editTldr').value=n.tldr||'';$('editCore').value=n.core;$('editPoints').value=n.points.join('\n');$('categoryList').replaceChildren(...cats.map(c=>{const o=document.createElement('option');o.value=c;return o}));$('editStatus').textContent='';$('editDialog').showModal()}
+$('editForm').onsubmit=async e=>{e.preventDefault();let id=Number($('editId').value);const submit=e.submitter;submit.disabled=true;try{await api('/api/notes/'+id,{method:'PATCH',body:JSON.stringify({title:$('editTitle').value,author:$('editAuthor').value,category:$('editCategory').value,tldr:$('editTldr').value,core:$('editCore').value,points:$('editPoints').value.split('\n').map(p=>p.trim()).filter(Boolean)})});$('editDialog').close();await refreshNotes();openNote(id);notice('Note updated.')}catch(e){$('editStatus').textContent=e.message}finally{submit.disabled=false}};
+async function deleteNote(id){if(!confirm('Delete this note permanently?'))return;try{await api('/api/notes/'+id,{method:'DELETE'});closeAll();await refreshNotes();notice('Note deleted.')}catch(e){alert(e.message)}}
+async function showTranscript(id){const pre=$('transcriptView');if(!pre.hidden){pre.hidden=true;return}pre.hidden=false;pre.textContent='Loading…';try{const r=await api('/api/notes/'+id+'/transcript');pre.textContent=r.transcript||'No saved transcript for this legacy note.'}catch(e){pre.textContent=e.message}}
+async function exportNotes(){try{const data=await api('/api/notes');const url=URL.createObjectURL(new Blob([JSON.stringify(data.notes,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='youtube-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){notice(e.message,true)}}
+async function initialize(){try{await refreshNotes();notice('Database connected · '+NOTES.length+' notes');const config=await api('/api/config');if(!config.aiReady||!config.transcriptReady)notice('Setup: missing '+[!config.aiReady?'FableAI key/model':'',!config.transcriptReady?'Supadata key':''].filter(Boolean).join(' and ')+'. Existing notes are available.',true);
+const h=location.hash.match(/note-(\d+)/);if(h)openNote(+h[1]);const {job}=await api('/api/jobs/active');if(job){$('importPanel').hidden=false;busy(true);jobInProgress=job.id;pollJob(job.id)}}catch(e){notice('Could not load notes: '+e.message,true)}}
+initialize();
 </script></body></html>
+
