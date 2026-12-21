@@ -120,6 +120,7 @@ async function work(){
   const meta=await mPromise;
   const categories=(await pool.query('SELECT DISTINCT category FROM notes ORDER BY category')).rows.map(r=>r.category);
   const note=await summarize(meta,transcript.text,categories,progress);
+  await progress('Saving note to library');
   const savedId=await tx(async c=>{
    const saved=await c.query(`INSERT INTO notes(video_id,url,title,author,category,core,points,tldr,duration,transcript,lang)
      VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11) RETURNING id`,
@@ -183,12 +184,12 @@ const server=http.createServer(async(req,res)=>{
    void work();return send(res,202,{jobId:job});
   }
   if(path==='/api/jobs/active'&&method==='GET'){
-   const {rows}=await pool.query("SELECT id,status,progress,error,result_note_id FROM import_jobs WHERE status IN ('queued','running') ORDER BY created_at DESC LIMIT 1");
+   const {rows}=await pool.query("SELECT id,video_id,created_at,status,progress,error,result_note_id FROM import_jobs WHERE status IN ('queued','running') ORDER BY created_at DESC LIMIT 1");
    return send(res,200,{job:rows[0]||null});
   }
   let m=path.match(/^\/api\/jobs\/([0-9a-f-]{36})$/i);
   if(m&&method==='GET'){
-   const {rows}=await pool.query('SELECT id,status,progress,error,result_note_id FROM import_jobs WHERE id=$1',[m[1]]);
+   const {rows}=await pool.query('SELECT id,video_id,created_at,status,progress,error,result_note_id FROM import_jobs WHERE id=$1',[m[1]]);
    if(!rows.length)throw publicError(404,'Import not found');return send(res,200,rows[0]);
   }
   m=path.match(/^\/api\/notes\/(\d+)$/);
