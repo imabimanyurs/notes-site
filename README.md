@@ -6,13 +6,15 @@ The production app serves the existing notes UI from Node.js and uses Railway Po
 
 Deploy branch `railway-backend` to a Node service. Add the official PostgreSQL service to the same Railway environment. Configure:
 - `DATABASE_URL`: Railway reference to `${{Postgres.DATABASE_URL}}`
-- `APP_PASSWORD`: a strong password (at least 12 characters); username is `notes`.
+- `APP_PASSWORD`: a strong password (at least 12 characters); no username needed.
 - `SUPADATA_API_KEY`: a fresh Supadata key.
 - `FABLE_API_KEY`: your FableAI key.
 - `AI_MODEL`: exact Claude model ID in FableAI's dashboard.
 - `AI_BASE_URL`: optional, defaults to `https://api.fableaiapi.com/v1`.
 
-Never commit API keys or passwords. The app is protected by HTTP Basic auth over Railway HTTPS. The health endpoint is unauthenticated and reports connectivity only. Keep a single app replica: the persistent import queue allows one active video at a time. Railway health check uses `/health`.
+Never commit API keys or passwords. The app uses a dedicated password-only login page over Railway HTTPS and a seven-day session cookie (HttpOnly, Secure, SameSite=Lax in production). Session tokens are stored as keyed hashes in PostgreSQL, so signing out revokes the session and changing APP_PASSWORD invalidates prior sessions. The health endpoint is unauthenticated and reports connectivity only. Keep a single app replica: the persistent import queue allows one active video at a time. Railway health check uses `/health`.
+
+Optional operator-only `ADMIN_IMPORT_URL` queues a single video using existing captions when the service starts. It is deduplicated, is never retried automatically, and should be cleared after the requested import. It is not exposed to visitors.
 
 ## Workflow
 

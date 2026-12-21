@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Sign in · YouTube Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0c11;--card:#151922;--line:#292e40;--txt:#eceef3;--mut:#9ba4ba;--acc:#8ca1ff;--field:#0f121a;--error:#fda4af}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f6fb;--card:#fff;--line:#dce1ed;--txt:#171c2a;--mut:#596276;--acc:#4965e6;--field:#f8f9fd;--error:#b91c3c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 50%),var(--bg);color:var(--txt);font:15px/1.6 Inter,system-ui,sans-serif}
+main{width:min(100%,400px)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px;font-size:17px;font-weight:700}
+.brand-icon{display:grid;place-items:center;width:38px;height:38px;background:var(--acc);border-radius:12px;color:var(--bg);font-size:21px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 20px 70px #0002}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.04em;margin:0 0 8px}
+p{color:var(--mut);margin:0 0 25px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 7px}
+.field{position:relative}
+input{width:100%;padding:13px 65px 13px 13px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;font-size:16px}
+input:focus{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;cursor:pointer}
+.show{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);padding:7px;font-size:13px}
+.submit{width:100%;background:var(--acc);color:var(--bg);font-weight:700;border:0;border-radius:10px;padding:12px;margin-top:19px}
+.submit:disabled{opacity:.6;cursor:wait}
+.error{color:var(--error);font-size:13px;margin-top:10px}
+.error:empty{display:none}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:17px;margin-bottom:0}
+@media(max-width:420px){.card{padding:23px}body{padding:18px}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><span class="brand-icon" aria-hidden="true">▶</span> YouTube Notes</div>
+<section class="card">
+<h1>Welcome back</h1>
+<p>Sign in to your private notes library.</p>
+<form id="loginForm" method="post" action="/api/login">
+<label for="password">Password</label>
+<div class="field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="4096"><button class="show" id="show" type="button" aria-pressed="false">Show</button></div>
+<div id="error" class="error" role="alert"></div>
+<button id="submit" type="submit" class="submit">Sign in</button>
+</form>
+</section>
+<p class="foot">Stay signed in for 7 days on this device.</p>
+</main>
+<script>
+try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch{}
+const password=document.getElementById('password'),show=document.getElementById('show'),submit=document.getElementById('submit'),error=document.getElementById('error');
+show.onclick=()=>{const visible=password.type==='password';password.type=visible?'text':'password';show.textContent=visible?'Hide':'Show';show.setAttribute('aria-pressed',String(visible));password.focus()};
+document.getElementById('loginForm').onsubmit=async e=>{
+ e.preventDefault();submit.disabled=true;submit.textContent='Signing in…';error.textContent='';
+ try{
+  const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Notes-Client':'1'},body:JSON.stringify({password:password.value}),cache:'no-store'});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Unable to sign in.');
+  password.value='';location.replace('/');
+ }catch(e){error.textContent=e.message;password.focus();password.select()}finally{submit.disabled=false;submit.textContent='Sign in'}
+};
+</script>
+</body>
+</html>

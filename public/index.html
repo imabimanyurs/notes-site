@@ -69,7 +69,7 @@ aside{position:fixed;left:-270px;width:260px;z-index:20;transition:left .22s;box
 </style></head><body><div class="app">
 <aside id="side"><h1>📝 YouTube Notes</h1>
 <div class="nav" id="nav"></div><h4>Categories</h4><div class="cat" id="cats"></div>
-<div class="sync" id="sync"></div><button class="btn" id="th" style="margin:14px 10px;width:calc(100% - 20px)" onclick="toggleTheme()"></button></aside>
+<div class="sync" id="sync"></div><button class="btn" id="th" style="margin:14px 10px;width:calc(100% - 20px)" onclick="toggleTheme()"></button><button class="btn" id="logout" style="margin:0 10px 14px;width:calc(100% - 20px)" onclick="logout()">Sign out</button></aside>
 <main><div class="top"><button class="btn menu" onclick="sideOpen(true)">☰</button>
 <input id="q" placeholder="Search titles, ideas, key points…"><button class="btn pk" onclick="openPal()">⌘K</button>
 <select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">Title A–Z</option><option value="za">Title Z–A</option></select>
@@ -135,7 +135,9 @@ function applyTheme(){const t=localStorage.theme||(matchMedia('(prefers-color-sc
 function toggleTheme(){localStorage.theme=document.documentElement.dataset.theme=='dark'?'light':'dark';applyTheme()}
 applyTheme();if(innerWidth<800)$('q').placeholder='Search notes…';
 
-async function api(path, opts={}){const response=await fetch(path,{...opts,headers:{'Content-Type':'application/json','X-Notes-Client':'1',...(opts.headers||{})},cache:'no-store'});const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Request failed ('+response.status+')');return result}
+async function api(path, opts={}){const response=await fetch(path,{...opts,headers:{'Content-Type':'application/json','X-Notes-Client':'1',...(opts.headers||{})},cache:'no-store'});if(response.status===401){location.replace('/login');throw Error('Your session has expired.')}const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Request failed ('+response.status+')');return result}
+async function logout(){const button=$('logout');button.disabled=true;try{await api('/api/logout',{method:'POST'});location.replace('/login')}catch(e){notice(e.message,true);button.disabled=false}}
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 function notice(msg,error=false){$('notice').textContent=msg;$('notice').classList.toggle('error',error)}
 async function refreshNotes(){const data=await api('/api/notes');NOTES=data.notes;cats=[...new Set(NOTES.map(n=>n.category))].sort();fav=new Set(NOTES.filter(n=>n.favorite).map(n=>n.id));lastUpdated=data.lastUpdated;render()}
 function toggleImport(){let p=$('importPanel');p.hidden=!p.hidden;if(!p.hidden)$('videoUrl').focus()}
