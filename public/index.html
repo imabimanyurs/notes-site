@@ -99,18 +99,19 @@ function filtered(){const t=$('q').value.toLowerCase().trim();let a=NOTES.filter
  if(S.nav=="recent"){a.sort((x,y)=>y.id-x.id);a=a.slice(0,6)}return a}
 function drawSide(){const navs=[["home","🏠 Home",NOTES.length],["all","📚 All Notes",NOTES.length],["fav","⭐ Favorites",fav.size],["recent","🕒 Recently Added",Math.min(6,NOTES.length)]];
  $('nav').innerHTML=navs.map(([k,l,c])=>`<a class="${S.nav==k&&!S.cat?'on':''}" onclick="go('${k}')">${l}<span>${c}</span></a>`).join("");
- $('cats').innerHTML=cats.map(c=>`<a class="${S.cat==c?'on':''}" onclick="goCat(cats[${cats.indexOf(c)}])">${esc(c)}<span>${NOTES.filter(n=>n.category==c).length}</span></a>`).join("");
+ $('cats').innerHTML=cats.map(c=>`<a class="${S.cat==c?'on':''}" onclick="goCatIndex(${cats.indexOf(c)})">${esc(c)}<span>${NOTES.filter(n=>n.category==c).length}</span></a>`).join("");
  const d=new Date(lastUpdated||Date.now());$('sync').innerHTML=`<b>●</b> Synced · ${NOTES.length} notes<br>Last updated ${d.toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`}
 function card(n){return `<div class="card" onclick="openNote(${n.id})"><button class="star ${fav.has(n.id)?'on':''}" onclick="event.stopPropagation();toggleFav(${n.id})">${fav.has(n.id)?'★':'☆'}</button>${thumb(n)}<div class="body"><div class="tag">${esc(n.category)}</div><h3>${esc(n.title)}</h3><p class="tl">${esc(tldr(n))}</p>${yt(n.url)?`<a class="watch" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">▶ Watch on YouTube</a>`:""}</div></div>`}
 function render(){drawSide();$('bg').classList.toggle('on',S.view=="grid");$('bl').classList.toggle('on',S.view=="list");
  const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PER));S.page=Math.min(S.page,pages);
  $('ttl').textContent=S.cat||{home:"Home",all:"All Notes",fav:"Favorites",recent:"Recently Added"}[S.nav];$('cnt').textContent=a.length+" note"+(a.length==1?"":"s");
- $('hero').className='hero'+(S.nav=='home'&&!S.cat&&!$('q').value?' show':'');$('hero').innerHTML=`<h3>Your YouTube knowledge base</h3><p>${NOTES.length} condensed notes across ${cats.length} categories. Press ⌘K to jump anywhere.</p><div class=chips>${cats.map(c=>`<a onclick="goCat(cats[${cats.indexOf(c)}])">${esc(c)}</a>`).join('')}</div>`;
+ $('hero').className='hero'+(S.nav=='home'&&!S.cat&&!$('q').value?' show':'');$('hero').innerHTML=`<h3>Your YouTube knowledge base</h3><p>${NOTES.length} condensed notes across ${cats.length} categories. Press ⌘K to jump anywhere.</p><div class=chips>${cats.map(c=>`<a onclick="goCatIndex(${cats.indexOf(c)})">${esc(c)}</a>`).join('')}</div>`;
  const sl=a.slice((S.page-1)*PER,S.page*PER);
  $('out').className=S.view;$('out').innerHTML=sl.map(card).join("")||`<div class="empty">${S.nav=="fav"?"No favorites yet. Tap ☆ on a note to save it.":"No notes match."}</div>`;
  $('pager').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button class="btn ${i+1==S.page?'on':''}" onclick="S.page=${i+1};render();scrollTo(0,0)">${i+1}</button>`).join(""):""}
 function sideOpen(o){$('side').classList.toggle('open',o);$('scrim').classList.toggle('show',o)}
 function go(k){S.nav=k;S.cat=null;S.page=1;sideOpen(false);render()}
+function goCatIndex(i){goCat(cats[i])}
 function goCat(c){S.cat=c;S.nav="all";S.page=1;sideOpen(false);render()}
 function setView(v){S.view=localStorage.view=v;render()}
 async function toggleFav(id){try{const value=!fav.has(id);await api('/api/notes/'+id,{method:'PATCH',body:JSON.stringify({favorite:value})});value?fav.add(id):fav.delete(id);render();if($('ov').classList.contains('show'))openNote(id)}catch(e){alert(e.message)}}
