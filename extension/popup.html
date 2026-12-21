@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube Notes</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><img src="icons/icon48.png" alt="" width="34" height="34"><div><h1>YouTube Notes</h1><p id="connection">Checking connection…</p></div><button id="openLibrary" class="icon" title="Open library" aria-label="Open notes library">↗</button></header>
+<main>
+<section id="connect" hidden><h2>Connect your library</h2><p>Get an access key from your Notes app. You'll only need to do this once.</p><button id="getKey" class="secondary wide">Open connection settings ↗</button>
+<form id="connectForm"><label for="key">Connection key</label><input id="key" type="password" placeholder="ynx_…" autocomplete="off" spellcheck="false" required><button id="connectButton" class="primary wide" type="submit">Connect extension</button></form></section>
+<section id="connected" hidden>
+<div id="current" class="current" hidden><img id="thumb" width="94" height="53" alt=""><div><p class="tiny">CURRENT VIDEO</p><h2 id="videoTitle"></h2></div></div>
+<button id="addCurrent" class="primary wide" hidden>＋ Add current video to queue</button>
+<form id="pasteForm" class="paste-form"><label for="pasteUrl">Add a video by link</label><div class="input-row"><input id="pasteUrl" type="url" required placeholder="YouTube URL" autocomplete="off"><button type="submit" class="secondary" id="pasteAdd">Add</button></div></form>
+<div class="section-head"><h2>Import queue</h2><span id="queueCount"></span><button id="refresh" class="icon" title="Refresh queue" aria-label="Refresh queue">↻</button></div>
+<div id="jobs"></div><p class="tip">On YouTube, open a video's three-dot menu and choose <strong>Add to YouTube Notes</strong>. You can also right-click a video link.</p>
+<footer><button id="disconnect" class="text">Disconnect this browser</button><button class="text" id="openSettings">Manage key ↗</button></footer>
+</section>
+<p id="status" role="status" hidden></p><button id="retryConnection" class="secondary wide" hidden>Retry connection</button>
+</main><script src="shared.js"></script><script src="popup.js"></script></body></html>

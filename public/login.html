@@ -57,7 +57,7 @@ document.getElementById('loginForm').onsubmit=async e=>{
   const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Notes-Client':'1'},body:JSON.stringify({password:password.value}),cache:'no-store'});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Unable to sign in.');
-  password.value='';location.replace('/');
+  password.value='';const q=new URLSearchParams(location.search),n=q.get('note');location.replace(q.get('connect')==='extension'?'/?connect=extension':/^\d{1,10}$/.test(n||'')?'/?note='+n:'/');
  }catch(e){error.textContent=e.message;password.focus();password.select()}finally{submit.disabled=false;submit.textContent='Sign in'}
 };
 </script>

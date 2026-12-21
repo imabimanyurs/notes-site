@@ -73,6 +73,10 @@ dialog[open]{animation:dialog-in .18s ease-out}dialog::backdrop{background:#090b
 @media(max-width:390px){.grid{grid-template-columns:1fr}.card h2{font-size:15px}.card .tag{font-size:11px}.card-body{padding:14px}.card-footer{font-size:11px}.card-date{display:block}.page-heading{align-items:flex-start;flex-direction:column}.page-actions{margin:0;width:100%}.page-actions .primary{flex:1}.library-controls{gap:5px}.filter-label{font-size:11px}.control-group{gap:5px}.segmented .btn{padding:4px 5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+.extension-link{width:100%;justify-content:flex-start;background:transparent;border:0;color:var(--muted);margin-bottom:9px;padding:8px 7px;font-size:12px}.extension-link:hover{color:var(--text);background:var(--hover)}.queue-counter{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--selected);color:var(--accent);font-size:10px;font-weight:700}
+.queue-dialog{width:min(650px,calc(100vw - 28px))}.queue-list{display:grid;gap:3px;max-height:min(54vh,510px);overflow:auto}.queue-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line-soft)}.queue-row:last-child{border-bottom:0}.queue-row img{width:90px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--raised)}.queue-copy{flex:1;min-width:0}.queue-title{color:var(--text);font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 4px}.queue-state{font-size:11px;color:var(--muted);margin:0}.queue-state.running{color:var(--accent)}.queue-state.completed{color:var(--success)}.queue-state.failed,.queue-state.cancelled{color:var(--danger)}.queue-row .btn{font-size:11px;padding:7px 9px;min-height:30px}.queue-empty{padding:21px;color:var(--muted);text-align:center;font-size:13px}
+.ext-intro{font-size:13px;color:var(--muted);line-height:1.7;margin:0}.ext-instructions{padding-left:19px;margin:0;font-size:13px;color:var(--muted)}.ext-instructions li{padding:4px 0}.ext-box{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:10px}.ext-key-row{display:flex;gap:7px;align-items:center}.ext-key-row input{min-width:0;flex:1;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:9px;color:var(--text);font:12px ui-monospace,monospace}.ext-box .btn{font-size:12px}.ext-status{font-size:12px;color:var(--muted);margin:0}.ext-status.good{color:var(--success)}.ext-status.error{color:var(--danger)}.ext-state-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ext-key-note{font-size:11px;color:var(--muted);margin:0}
+@media(max-width:520px){.queue-row{gap:8px}.queue-row img{width:65px}.queue-row .btn{padding:6px}.page-actions{flex-wrap:wrap}.queue-btn{padding:8px 9px}.queue-btn .queue-label{display:none}}
 .title-link{display:inline;text-align:left;background:none;padding:0;border:0;color:inherit;font:inherit;line-height:inherit;letter-spacing:inherit;white-space:normal;overflow-wrap:anywhere}.title-link:hover{color:var(--accent)}.title-link:focus-visible{outline-offset:2px;border-radius:2px}
 
 </style>
@@ -81,7 +85,7 @@ dialog[open]{animation:dialog-in .18s ease-out}dialog::backdrop{background:#090b
 <aside id="side" class="sidebar" aria-label="Navigation">
  <button class="brand" id="brand" onclick="go('home')"><span class="brand-mark" id="brandIcon" aria-hidden="true"></span><span>YouTube Notes</span></button>
  <div class="nav-scroll"><div class="nav-label">Library</div><nav id="nav" aria-label="Library views"></nav><div class="nav-label categories">Categories</div><nav id="cats" aria-label="Categories"></nav></div>
- <div class="side-bottom"><div class="sync" id="sync"><span class="sync-dot"></span> Connecting…</div><div class="sync-date" id="syncDate"></div><div class="side-settings"><button class="btn" id="th" onclick="toggleTheme()"></button><button class="btn logout" id="logout" onclick="logout()" title="Sign out"></button></div></div>
+ <div class="side-bottom"><div class="sync" id="sync"><span class="sync-dot"></span> Connecting…</div><div class="sync-date" id="syncDate"></div><button class="btn extension-link" id="extensionLink" onclick="openExtension()">Chrome extension</button><div class="side-settings"><button class="btn" id="th" onclick="toggleTheme()"></button><button class="btn logout" id="logout" onclick="logout()" title="Sign out"></button></div></div>
 </aside>
 <div class="scrim" id="scrim" onclick="sideOpen(false)"></div>
 <div class="workspace">
@@ -89,7 +93,7 @@ dialog[open]{animation:dialog-in .18s ease-out}dialog::backdrop{background:#090b
  <div class="toolbar-right"><div class="search" role="search"><span id="searchIcon" aria-hidden="true"></span><input id="q" type="search" aria-label="Search notes" placeholder="Search notes…" autocomplete="off"><button type="button" class="shortcut" id="shortcut" onclick="event.preventDefault();openPal()" aria-label="Open quick search">Ctrl K</button></div></div>
 </header>
 <main class="content">
-<div class="page-heading"><div class="heading-group"><h1 id="ttl">All notes</h1><p class="count" id="cnt">Loading library…</p></div><div class="page-actions"><button class="btn export-btn" id="export" onclick="exportNotes()" title="Export notes as JSON"></button><button class="btn primary" id="addVideo" onclick="toggleImport()"></button></div></div>
+<div class="page-heading"><div class="heading-group"><h1 id="ttl">All notes</h1><p class="count" id="cnt">Loading library…</p></div><div class="page-actions"><button class="btn queue-btn" id="queueButton" onclick="openQueue()" title="Import queue"><span class="queue-label">Queue</span><span id="queueCount" class="queue-counter">0</span></button><button class="btn export-btn" id="export" onclick="exportNotes()" title="Export notes as JSON"></button><button class="btn primary" id="addVideo" onclick="toggleImport()"></button></div></div>
 <div id="notice" class="config-notice" role="status" hidden></div>
 <div id="hero" class="hero"></div>
 <div class="library-controls"><span class="filter-label" id="filterLabel">Saved videos &amp; notes</span><div class="control-group">
@@ -116,13 +120,20 @@ dialog[open]{animation:dialog-in .18s ease-out}dialog::backdrop{background:#090b
 <label class="field">Key points (one per line)<textarea id="editPoints" required rows="8"></textarea></label>
 <p id="editStatus" class="form-error" role="alert"></p></div><div class="dialog-foot"><button type="button" class="btn" data-close="editDialog">Cancel</button><button type="submit" class="btn primary" id="editSave">Save changes</button></div></form></dialog>
 <dialog id="deleteDialog" class="confirm" aria-labelledby="deleteHeading" aria-describedby="deleteDescription"><form id="deleteForm"><div class="dialog-body"><span class="danger-icon" id="deleteIcon"></span><h2 id="deleteHeading">Delete this note?</h2><p id="deleteDescription">The note and its saved transcript will be permanently removed from your library. This cannot be undone.</p><p id="deleteTitle" class="delete-title"></p><p class="form-error" id="deleteError" role="alert"></p></div><div class="dialog-foot"><button type="button" class="btn" data-close="deleteDialog" autofocus>Cancel</button><button type="submit" class="btn danger-solid" id="deleteConfirm">Delete note</button></div></form></dialog>
+<dialog id="queueDialog" class="queue-dialog" aria-labelledby="queueHeading"><div class="dialog-head"><div><h2 id="queueHeading">Import queue</h2><p id="queueSummary">Checking your queue…</p></div><button class="btn ghost icon-button" data-close="queueDialog" aria-label="Close"></button></div><div class="dialog-body"><div class="queue-list" id="queueList"></div><p class="form-error" id="queueError" role="alert"></p></div><div class="dialog-foot"><button class="btn" onclick="syncQueue(true)">Refresh</button><button class="btn primary" onclick="closeDialog('queueDialog');toggleImport()">Add video</button></div></dialog>
+<dialog id="extensionDialog" aria-labelledby="extensionHeading"><div class="dialog-head"><div><h2 id="extensionHeading">YouTube Notes Companion</h2><p>Save videos directly from YouTube.</p></div><button class="btn ghost icon-button" data-close="extensionDialog" aria-label="Close"></button></div><div class="dialog-body form-grid">
+<p class="ext-intro">Install the Chrome or Brave extension, then connect it to this private library using a separate access key.</p>
+<a href="/download/youtube-notes-extension.zip" class="btn primary" download>Download extension ZIP</a>
+<ol class="ext-instructions"><li>Extract the ZIP into a permanent folder.</li><li>Open <strong>chrome://extensions</strong> or <strong>brave://extensions</strong>, enable Developer mode, and choose <strong>Load unpacked</strong>.</li><li>Select the folder containing manifest.json. Pin the extension and reload YouTube.</li><li>Create an access key below and paste it into the extension popup.</li></ol>
+<div class="ext-box"><p class="ext-status" id="extensionStatus" role="status">Checking access key…</p><div class="ext-state-buttons"><button class="btn" id="createKey" onclick="createExtensionKey()">Create connection key</button><button class="btn danger" id="revokeKey" onclick="revokeExtensionKey()" hidden>Revoke key</button></div><div id="keyReveal" hidden><div class="ext-key-row"><input id="keyValue" aria-label="Connection key" readonly><button class="btn primary" onclick="copyExtensionKey()">Copy key</button></div><p class="ext-key-note">This key is shown only once. Keep it private; it can enqueue videos and view import status, but cannot access your note contents or delete notes.</p></div><p class="ext-key-note" id="keyHint">Only one extension connection key is active; creating a replacement revokes the old key.</p></div>
+</div><div class="dialog-foot"><button class="btn" data-close="extensionDialog">Done</button></div></dialog>
 <section id="progressDock" class="progress-dock" aria-label="Video import progress" hidden>
 <div class="tracker-head"><div class="orbit" id="orbit" aria-hidden="true"></div><div class="tracker-copy"><p class="tracker-title" id="trackerTitle">Preparing your notes</p><p class="tracker-sub" id="trackerSub" role="status" aria-live="polite"></p></div><button class="btn ghost icon-button" id="trackerToggle" title="Minimize" aria-label="Minimize progress" onclick="toggleTracker()"></button></div>
 <div class="tracker-url" id="trackerVideo" hidden><img id="trackerThumb" alt="" referrerpolicy="no-referrer"><span id="trackerLink"></span></div>
 <div class="tracker-track" id="trackerBar" role="progressbar" aria-label="Import stages" aria-valuetext="Preparing"><div class="tracker-fill" id="trackerFill"></div></div>
 <ol class="tracker-stages" id="trackerStages"></ol>
 <p class="tracker-detail" id="trackerDetail"></p>
-<div class="tracker-actions"><span id="trackerElapsed"></span><button class="btn" id="trackerAction" onclick="trackerAction()" hidden></button></div>
+<div class="tracker-actions"><button class="btn ghost" id="trackerQueue" onclick="openQueue()">Queue</button><span id="trackerElapsed"></span><button class="btn" id="trackerAction" onclick="trackerAction()" hidden></button></div>
 </section>
 <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 <script>
@@ -221,7 +232,7 @@ function showDialog(id){const dialog=$(id);if(!dialog.open)dialog.showModal()}
 function closeDialog(id){const dialog=$(id);if(dialog.open)dialog.close()}
 function openNote(id){const n=NOTES.find(x=>x.id===Number(id));if(!n)return;closeDialog('po');activeNote=n.id;const v=videoId(n.url||'');
  $('md').innerHTML='<div class="reader-top">'+catTag(n.category)+'<button type="button" class="btn ghost icon-button" onclick="closeDialog(\'ov\')" aria-label="Close note">'+icon('close')+'</button></div><div class="reader-body"><h2 id="readerTitle">'+esc(n.title)+'</h2><div class="meta">'+(n.author?'<span>'+esc(n.author)+'</span><span>·</span>':'')+'<span>'+esc(prettyDate(n.added))+'</span>'+(duration(n.duration)?'<span>·</span><span>'+duration(n.duration)+'</span>':'')+'</div><div class="reader-actions">'+(v?'<a class="btn" href="'+canonical(v)+'" target="_blank" rel="noopener noreferrer">'+icon('video',true)+' Watch on YouTube '+icon('arrow',true)+'</a>':'')+'<button class="btn" id="readerFavorite" onclick="toggleFav('+n.id+')"></button><button class="btn" onclick="editNote('+n.id+')">'+icon('edit',true)+' Edit</button><button class="btn" onclick="showTranscript('+n.id+')" id="transcriptToggle" aria-expanded="false">'+icon('file',true)+' Transcript</button><button class="btn ghost danger delete-action" onclick="deleteNote('+n.id+')">'+icon('trash',true)+' Delete</button></div><div id="readerStatus" class="reader-status" role="status" hidden></div><h3 class="section-title">Core idea</h3><div class="core">'+esc(n.core)+'</div><h3 class="section-title">Key points</h3><ul class="points">'+(n.points||[]).map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul><pre class="transcript-view" id="transcriptView" hidden></pre></div>';
- updateReaderFavorite();showDialog('ov');$('ov').scrollTop=0;history.replaceState(null,'','#note-'+n.id);
+ updateReaderFavorite();showDialog('ov');$('ov').scrollTop=0;history.replaceState(null,'',location.pathname+'#note-'+n.id);
 }
 $('ov').addEventListener('close',()=>{if(!$('ov').open){activeNote=null;if(location.hash.startsWith('#note-'))history.replaceState(null,'',location.pathname+location.search)}});
 async function showTranscript(id){const pre=$('transcriptView'),b=$('transcriptToggle');if(!pre||activeNote!==Number(id))return;pre.hidden=!pre.hidden;b.setAttribute('aria-expanded',String(!pre.hidden));if(pre.hidden)return;pre.textContent='Loading transcript…';try{const r=await api('/api/notes/'+id+'/transcript');if(activeNote===Number(id)&&pre.isConnected){pre.textContent=r.transcript||'No saved transcript for this note.';if(!pre.hidden)pre.scrollIntoView?.({block:'nearest',behavior:'smooth'})}}catch(e){pre.textContent=e.message}}
@@ -234,14 +245,14 @@ $('deleteDialog').addEventListener('cancel',e=>{if($('deleteConfirm').disabled)e
 /* The tracker follows server progress, including transcript jobs and long-video chunks. */
 let jobInProgress=null,pollTimer=null,elapsedTimer=null,submitting=false,tracker={stage:0,started:0,status:'queued',noteId:null,videoId:null};
 function setImportBusy(flag){submitting=flag;$('importSubmit').disabled=flag;$('videoUrl').disabled=flag;$('generateAudio').disabled=flag;$('manualTranscript').disabled=flag;$('importSubmit').textContent=flag?'Starting…':'Generate notes'}
-function toggleImport(){if(jobInProgress||submitting){if(jobInProgress){$('progressDock').hidden=false;$('progressDock').classList.remove('minimized');updateTrackerToggle()}return}$('importStatus').textContent='';showDialog('importDialog');$('videoUrl').focus()}
+function toggleImport(){if(submitting)return;$('importStatus').textContent='';showDialog('importDialog');$('videoUrl').focus()}
 function rememberJob(id){try{if(id)sessionStorage.setItem('notes.activeJob',id);else sessionStorage.removeItem('notes.activeJob')}catch{}}
 function readRememberedJob(){try{return sessionStorage.getItem('notes.activeJob')}catch{return null}}
 function updateTrackerToggle(){
- const min=$('progressDock').classList.contains('minimized'),terminal=['completed','failed'].includes(tracker.status);
+ const min=$('progressDock').classList.contains('minimized'),terminal=['completed','failed','cancelled'].includes(tracker.status);
  const b=$('trackerToggle');b.innerHTML=icon(terminal?'close':min?'chevUp':'chevDown',true);b.title=terminal?'Dismiss':min?'Expand':'Minimize';b.setAttribute('aria-label',terminal?'Dismiss progress':min?'Expand progress':'Minimize progress')
 }
-function toggleTracker(){if(['completed','failed'].includes(tracker.status)){hideTracker();return}$('progressDock').classList.toggle('minimized');updateTrackerToggle()}
+function toggleTracker(){if(['completed','failed','cancelled'].includes(tracker.status)){hideTracker();return}$('progressDock').classList.toggle('minimized');updateTrackerToggle()}
 function hideTracker(){$('progressDock').hidden=true;document.body.classList.remove('tracking');clearInterval(elapsedTimer)}
 function updateElapsed(){if(!tracker.started)return;const s=Math.max(0,Math.floor(((tracker.ended||Date.now())-tracker.started)/1000));$('trackerElapsed').textContent=(s>=60?Math.floor(s/60)+'m ':'')+(s%60)+'s elapsed'}
 function startTracker(id,vid,created){
@@ -253,6 +264,7 @@ function startTracker(id,vid,created){
 function interpretProgress(j){
  const p=j.progress||'Preparing',part=p.match(/^Summarizing part (\d+) of (\d+)$/i);
  if(j.status==='completed')return {stage:4,sub:'Saved to your library',detail:'Your summary and key points are ready.',glyph:'check',width:100};
+ if(j.status==='cancelled')return {stage:tracker.stage,sub:'Removed from queue',detail:'This queued video was cancelled before processing.',glyph:'alert',width:0};
  if(j.status==='failed')return {stage:tracker.stage,sub:'Import couldn’t finish',detail:j.error||'Something went wrong. Check the provider settings before trying again.',glyph:'alert',width:Math.max(8,tracker.stage*25)};
  if(j.status==='queued')return {stage:0,sub:'Waiting to start',detail:'Your video is queued for processing.',glyph:'clock',width:8};
  if(/^Saving note/i.test(p))return {stage:3,sub:'Saving your note',detail:'Storing the summary, category and transcript in your library.',glyph:'book',width:90};
@@ -265,32 +277,93 @@ function interpretProgress(j){
 function setTracker(j){
  const r=interpretProgress(j),dock=$('progressDock');tracker.status=j.status;tracker.stage=r.stage;if(Number.isFinite(Date.parse(j.created_at)))tracker.started=Date.parse(j.created_at);
  if(j.video_id&&/^[\w-]{11}$/.test(j.video_id)&&tracker.videoId!==j.video_id){tracker.videoId=j.video_id;$('trackerVideo').hidden=false;$('trackerThumb').src='https://i.ytimg.com/vi/'+j.video_id+'/hqdefault.jpg';$('trackerLink').textContent='youtube.com/watch?v='+j.video_id}
- $('trackerTitle').textContent=j.status==='completed'?'Your notes are ready':j.status==='failed'?'Import unsuccessful':'Processing video';
+ if(j.title)$('trackerLink').textContent=j.title;
+ $('trackerTitle').textContent=j.status==='completed'?'Your notes are ready':j.status==='cancelled'?'Import cancelled':j.status==='failed'?'Import unsuccessful':'Processing video';
  $('trackerSub').textContent=r.sub;$('trackerDetail').textContent=r.detail;$('trackerDetail').classList.toggle('error',j.status==='failed');$('orbit').innerHTML=icon(r.glyph);$('trackerFill').style.width=r.width+'%';$('trackerBar').setAttribute('aria-valuetext',j.status==='completed'?'All 4 stages complete':j.status==='failed'?'Stopped during '+stg[Math.min(r.stage,3)]: 'Stage '+(r.stage+1)+' of 4: '+stg[r.stage]);
- $('trackerStages').innerHTML=stg.map((s,i)=>{const done=i<r.stage,active=i===r.stage&&!['completed','failed'].includes(j.status);return '<li class="'+(done?'complete':active?'active':'')+'" '+(active?'aria-current="step"':'')+'><span class="stage-mark">'+(done?icon('check',true):'')+'</span>'+s+'</li>'}).join('');
- dock.classList.toggle('done',j.status==='completed');dock.classList.toggle('failed',j.status==='failed');
- if(['completed','failed'].includes(j.status)){tracker.ended=Date.now();clearInterval(elapsedTimer);dock.classList.remove('minimized');tracker.noteId=j.result_note_id||null;const b=$('trackerAction');b.hidden=false;b.textContent=j.status==='completed'?'Open note':'Review & retry'}
+ $('trackerStages').innerHTML=stg.map((s,i)=>{const done=i<r.stage,active=i===r.stage&&!['completed','failed','cancelled'].includes(j.status);return '<li class="'+(done?'complete':active?'active':'')+'" '+(active?'aria-current="step"':'')+'><span class="stage-mark">'+(done?icon('check',true):'')+'</span>'+s+'</li>'}).join('');
+ dock.classList.toggle('done',j.status==='completed');dock.classList.toggle('failed',j.status==='failed'||j.status==='cancelled');
+ if(['completed','failed','cancelled'].includes(j.status)){tracker.ended=Date.now();clearInterval(elapsedTimer);dock.classList.remove('minimized');tracker.noteId=j.result_note_id||null;const b=$('trackerAction');b.hidden=false;b.textContent=j.status==='completed'?'Open note':'Review & retry'}
  updateTrackerToggle();updateElapsed();
 }
-async function trackerAction(){if(tracker.status==='completed'){const id=tracker.noteId;if(id&&!NOTES.find(n=>n.id===id)){try{await refreshNotes()}catch(e){toast(e.message,'error');return}}if(id)openNote(id);hideTracker()}else if(tracker.status==='failed'){const id=tracker.videoId;hideTracker();if(id&&!$('videoUrl').value)$('videoUrl').value=canonical(id);toggleImport()}}
+async function trackerAction(){if(tracker.status==='completed'){const id=tracker.noteId;if(id&&!NOTES.find(n=>n.id===id)){try{await refreshNotes()}catch(e){toast(e.message,'error');return}}if(id)openNote(id);hideTracker()}else if(tracker.status==='failed'||tracker.status==='cancelled'){const id=tracker.videoId;hideTracker();if(id)$('videoUrl').value=canonical(id);toggleImport()}}
+/* Shared import queue, including videos saved by the extension. */
+let queueRows=[],queueActive=0,queueSyncing=false,queueFirst=true,queueAgain=false;
+function drawQueue(){
+ $('queueCount').textContent=String(queueActive);$('trackerQueue').textContent='Queue ('+queueActive+')';
+ $('queueSummary').textContent=queueActive?queueActive+' active · Videos are processed one at a time.':'No active imports · Recent imports are below.';
+ const list=$('queueList');list.replaceChildren();
+ if(!queueRows.length){const p=document.createElement('p');p.className='queue-empty';p.textContent='No uploads yet. Add a video from YouTube or here.';list.append(p);return}
+ for(const j of queueRows){
+  if(!/^[a-zA-Z0-9_-]{11}$/.test(j.video_id)||!j.id)continue;
+  const row=document.createElement('div');row.className='queue-row';
+  const im=document.createElement('img');im.src='https://i.ytimg.com/vi/'+j.video_id+'/default.jpg';im.alt='';im.loading='lazy';
+  const copy=document.createElement('div'),h=document.createElement('p'),state=document.createElement('p');copy.className='queue-copy';h.className='queue-title';h.textContent=j.title||'YouTube video '+j.video_id;
+  state.className='queue-state '+j.status;state.textContent=j.status==='queued'?'Waiting in queue':j.status==='running'?(j.progress||'Processing'):j.status==='completed'?'Saved to library':j.status==='cancelled'?'Cancelled':j.error||'Import failed';copy.append(h,state);row.append(im,copy);
+  const b=document.createElement('button');b.className='btn';b.type='button';
+  if(j.status==='queued'){b.textContent='Cancel';b.onclick=()=>cancelQueued(j.id,b);row.append(b)}
+  else if(j.status==='completed'&&j.result_note_id){b.textContent='Open note';b.onclick=async()=>{try{if(!NOTES.some(n=>n.id===j.result_note_id))await refreshNotes();closeDialog('queueDialog');openNote(j.result_note_id)}catch(e){$('queueError').textContent=e.message}};row.append(b)}
+  else if(j.status==='failed'||j.status==='cancelled'){b.textContent='Retry';b.onclick=()=>{closeDialog('queueDialog');$('videoUrl').value=canonical(j.video_id);$('generateAudio').checked=false;toggleImport()};row.append(b)}
+  list.append(row)
+ }
+}
+async function cancelQueued(id,b){b.disabled=true;try{await api('/api/jobs/'+id,{method:'DELETE'});await syncQueue(true)}catch(e){$('queueError').textContent=e.message}finally{b.disabled=false}}
+function openQueue(){sideOpen(false);$('queueError').textContent='';showDialog('queueDialog');drawQueue();void syncQueue(true)}
+async function syncQueue(showError=false){
+ if(queueSyncing){queueAgain=true;return false}queueSyncing=true;
+ try{
+  const data=await api('/api/jobs');queueRows=data.jobs||[];queueActive=data.active||0;drawQueue();$('queueError').textContent='';
+  const next=queueRows.find(j=>j.status==='running'||j.status==='queued');
+  if(!jobInProgress&&next){startTracker(next.id,next.video_id,next.created_at);setTracker(next);void pollJob(next.id)}
+  else if(!jobInProgress&&!next&&queueFirst&&readRememberedJob()){const id=readRememberedJob();startTracker(id,null);void pollJob(id)}
+  // A video can finish between polls (or while the app was backgrounded).
+  if(!queueFirst&&queueRows.some(j=>j.status==='completed'&&j.result_note_id&&!NOTES.some(n=>n.id===j.result_note_id))){await refreshNotes()}
+  queueFirst=false;return true
+ }catch(e){if(showError)$('queueError').textContent=e.message;return false}finally{queueSyncing=false;if(queueAgain){queueAgain=false;void syncQueue()}}
+}
 async function pollJob(id){
  if(jobInProgress!==id)return;
  try{
   const j=await api('/api/jobs/'+id);if(jobInProgress!==id)return;setTracker(j);
-  if(j.status==='completed'||j.status==='failed'){
-   jobInProgress=null;rememberJob(null);$('addVideo').innerHTML=icon('plus')+' Add video';
-   if(j.status==='completed'){setImportBusy(false);$('videoUrl').value='';$('manualTranscript').value='';$('importStatus').textContent='';try{await refreshNotes()}catch(e){toast('Note saved, but the library could not refresh.','info')}}
-   else {setImportBusy(false)}
-   return;
+  if(['completed','failed','cancelled'].includes(j.status)){
+   jobInProgress=null;rememberJob(null);
+   if(j.status==='completed'){try{await refreshNotes();toast('Video notes saved to your library')}catch(e){toast('Note saved, but the library could not refresh.','info')}}
+   else if(j.status==='failed'){toast(j.error||'Video import failed','error')}
+   await syncQueue();return;
   }
- }catch(e){if(jobInProgress!==id)return;if(e.status===404){setTracker({status:'failed',error:'This import is no longer available. Start a new import if needed.'});jobInProgress=null;rememberJob(null);setImportBusy(false);$('addVideo').innerHTML=icon('plus')+' Add video';return}if(e.status===401)return;$('trackerSub').textContent='Reconnecting…';$('trackerDetail').textContent='The connection was interrupted. Checking the server again.';}
+ }catch(e){if(jobInProgress!==id)return;if(e.status===404){setTracker({status:'failed',error:'This import is no longer available.'});jobInProgress=null;rememberJob(null);void syncQueue();return}if(e.status===401)return;$('trackerSub').textContent='Reconnecting…';$('trackerDetail').textContent='The connection was interrupted. Checking the server again.';}
  pollTimer=setTimeout(()=>pollJob(id),3000)
 }
 $('importForm').onsubmit=async e=>{
- e.preventDefault();if(jobInProgress||submitting)return;const url=$('videoUrl').value.trim(),vid=videoId(url);if(!vid){$('importStatus').textContent='Enter a valid YouTube video link.';return}
+ e.preventDefault();if(submitting)return;const url=$('videoUrl').value.trim(),vid=videoId(url);if(!vid){$('importStatus').textContent='Enter a valid YouTube video link.';return}
  setImportBusy(true);$('importStatus').textContent='';
- try{const r=await api('/api/import',{method:'POST',body:JSON.stringify({url,allowGenerate:$('generateAudio').checked,transcript:$('manualTranscript').value})});if(r.existing){closeDialog('importDialog');await refreshNotes();toast('This video is already in your library.','info');openNote(r.existing);return}if(!r.jobId)throw Error('The server did not return an import job.');closeDialog('importDialog');startTracker(r.jobId,vid);$('addVideo').innerHTML=icon('waves')+' View import';void pollJob(r.jobId)}catch(e){$('importStatus').textContent=e.message;if(!$('importDialog').open)toast(e.message,'error')}finally{setImportBusy(false)}
+ try{
+  const r=await api('/api/import',{method:'POST',body:JSON.stringify({url,allowGenerate:$('generateAudio').checked,transcript:$('manualTranscript').value})});
+  if(r.existing){closeDialog('importDialog');await refreshNotes();toast('This video is already in your library.','info');openNote(r.existing);return}
+  if(!r.jobId)throw Error('The server did not return an import job.');
+  closeDialog('importDialog');$('videoUrl').value='';$('manualTranscript').value='';$('generateAudio').checked=false;
+  toast(r.duplicate?'Already in your import queue':'Video added to the import queue',r.duplicate?'info':'success');
+  const ok=await syncQueue();if(!ok&&!jobInProgress){startTracker(r.jobId,vid);void pollJob(r.jobId)}
+ }catch(e){$('importStatus').textContent=e.message;if(!$('importDialog').open)toast(e.message,'error')}finally{setImportBusy(false)}
 };
+/* Extension access keys are distinct from the login and provider keys. */
+let keyExists=false,keyBusy=false;
+function extMessage(text,style=''){$('extensionStatus').textContent=text;$('extensionStatus').className='ext-status '+style}
+function updateKeyButtons(){$('createKey').textContent=keyExists?'Create replacement key':'Create connection key';$('revokeKey').hidden=!keyExists;$('createKey').disabled=keyBusy;$('revokeKey').disabled=keyBusy}
+async function openExtension(){
+ sideOpen(false);$('keyReveal').hidden=true;$('keyValue').value='';showDialog('extensionDialog');extMessage('Checking access key…');keyBusy=true;updateKeyButtons();
+ try{const info=await api('/api/extension/key');keyExists=info.connected;extMessage(keyExists?'An access key is active.':'No access key yet.',keyExists?'good':'')}catch(e){extMessage(e.message,'error')}finally{keyBusy=false;updateKeyButtons()}
+}
+async function createExtensionKey(){
+ if(keyBusy)return;keyBusy=true;updateKeyButtons();
+ try{const r=await api('/api/extension/key',{method:'POST'});keyExists=true;$('keyReveal').hidden=!$('extensionDialog').open;$('keyValue').value=$('extensionDialog').open?r.token:'';extMessage('Connection key created. Copy it into the extension.','good')}catch(e){extMessage(e.message,'error')}finally{keyBusy=false;updateKeyButtons()}
+}
+async function copyExtensionKey(){const v=$('keyValue').value;if(!v)return;try{await navigator.clipboard.writeText(v);extMessage('Copied. Open the extension and paste the key.','good')}catch{$('keyValue').select();extMessage('Key selected. Press Ctrl+C to copy it.','good')}}
+async function revokeExtensionKey(){
+ if(keyBusy)return;keyBusy=true;updateKeyButtons();try{await api('/api/extension/key',{method:'DELETE'});keyExists=false;$('keyValue').value='';$('keyReveal').hidden=true;extMessage('Access key revoked. The extension must reconnect.','good')}catch(e){extMessage(e.message,'error')}finally{keyBusy=false;updateKeyButtons()}
+}
+$('extensionDialog').addEventListener('close',()=>{$('keyValue').value='';$('keyReveal').hidden=true;if(new URLSearchParams(location.search).get('connect')==='extension')history.replaceState(null,'',location.pathname+location.hash)});
+setInterval(()=>{if(loaded&&document.visibilityState!=='hidden')void syncQueue()},6000);
+document.addEventListener('visibilitychange',()=>{if(loaded&&document.visibilityState==='visible')void syncQueue()});
 /* Keyboard navigation, export, and initial synchronization. */
 let pitems=[],psel=0;
 function openPal(){showDialog('po');$('pi').value='';pal();$('pi').focus()}
@@ -309,12 +382,12 @@ let initializing=false;
 async function initialize(){
  if(initializing)return;initializing=true;
  try{
-  await refreshNotes();notice('');const h=location.hash.match(/^#note-(\d+)$/);if(h)openNote(Number(h[1]));
+  await refreshNotes();notice('');const h=location.hash.match(/^#note-(\d+)$/),qn=new URLSearchParams(location.search).get('note');if(h)openNote(Number(h[1]));else if(/^\d+$/.test(qn||''))openNote(Number(qn));
   try{const config=await api('/api/config');if(!config.aiReady||!config.transcriptReady)notice('Setup needed: '+[!config.aiReady?'FableAI key/model':'',!config.transcriptReady?'Supadata key':''].filter(Boolean).join(' and ')+'. Your saved notes are available.',true)}catch(e){toast('Provider configuration could not be checked.','info')}
-  try{const {job}=await api('/api/jobs/active');const id=job?.id||readRememberedJob();if(id&&!jobInProgress){startTracker(id,job?.video_id,job?.created_at);$('addVideo').innerHTML=icon('waves')+' View import';if(job)setTracker(job);void pollJob(id)}}catch(e){toast('Could not check for an active import.','info')}
+  await syncQueue();if(new URLSearchParams(location.search).get('connect')==='extension')void openExtension()
  }catch(e){loadFailed=true;render();notice('Could not load notes: '+e.message,true)}finally{initializing=false}
 }
-$('brandIcon').innerHTML=icon('brand');$('menu').innerHTML=icon('menu');$('searchIcon').innerHTML=icon('search');$('paletteIcon').innerHTML=icon('search');$('deleteIcon').innerHTML=icon('trash');$('logout').innerHTML=icon('logout',true)+'<span>Sign out</span>';$('export').innerHTML=icon('download')+'<span class="export-label">Export</span>';$('addVideo').innerHTML=icon('plus')+' Add video';$('bg').innerHTML=icon('grid');$('bl').innerHTML=icon('list');$('shortcut').textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
+$('brandIcon').innerHTML=icon('brand');$('menu').innerHTML=icon('menu');$('searchIcon').innerHTML=icon('search');$('paletteIcon').innerHTML=icon('search');$('deleteIcon').innerHTML=icon('trash');$('logout').innerHTML=icon('logout',true)+'<span>Sign out</span>';$('export').innerHTML=icon('download')+'<span class="export-label">Export</span>';$('addVideo').innerHTML=icon('plus')+' Add video';$('extensionLink').innerHTML=icon('brand',true)+' Chrome extension';$('queueButton').insertAdjacentHTML('afterbegin',icon('clock',true));$('bg').innerHTML=icon('grid');$('bl').innerHTML=icon('list');$('shortcut').textContent=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K';
 applyTheme();drawSide();initialize();
 </script>
 
